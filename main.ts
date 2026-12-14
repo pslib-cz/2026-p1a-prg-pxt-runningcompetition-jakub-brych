@@ -1,32 +1,24 @@
-radio.setFrequencyBand(0); //0-83
-radio.setTransmitPower(4); //0-7 dBm
-
-radio.setGroup(0); //0-255
-
-type States = "ready" | "running" | "finish";
-let state: States = "ready";
-
-//todo
-
-radio.setFrequencyBand(13) //0-83
-radio.setTransmitPower(4) //0-7 dBm
-radio.setGroup(46) //0-255
-
-let acctualLight = 0
-let refferenceLight: number = 0
-let tresholdLight = 30
-let start: number
 let gameStarted: boolean = false
+type States = "ready" | "running" | "finish";
 
-for (let i = 1; i < 6; i += 1) {
-    acctualLight += input.lightLevel()
-}
-refferenceLight = acctualLight /= 5;
+let state = "ready"
+let start: number
+let timer: number
+
+radio.setFrequencyBand(13)
+radio.setTransmitPower(4)
+radio.setGroup(46)
 
 basic.forever(function () {
-    acctualLight = input.lightLevel()
-    if (refferenceLight - acctualLight < tresholdLight)
+    input.onButtonPressed(Button.B, function () {
         gameStarted = true
-    start = control.millis()
-    basic.showNumber(control.millis())
+        let state2: States = "running"
+        radio.sendValue("Started", 1)
+        timer = input.runningTime()
+        timer -= timer
+        basic.showNumber(timer, 200)
+    })
+    radio.onReceivedValue(function (name: "End", value: number) {
+        basic.showNumber(value)
+    })
 })
