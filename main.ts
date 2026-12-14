@@ -1,24 +1,47 @@
 let gameStarted: boolean = false
 type States = "ready" | "running" | "finish";
 
+//proměnné
 let state = "ready"
 let start: number
 let timer: number
+let endTime: number
 
+//komunikace
 radio.setFrequencyBand(13)
 radio.setTransmitPower(4)
 radio.setGroup(46)
 
+//main loop
 basic.forever(function () {
+    timer = input.runningTime()
+
+    //Startuje hru, odesílá příkaz konci
     input.onButtonPressed(Button.B, function () {
-        gameStarted = true
-        let state2: States = "running"
-        radio.sendValue("Started", 1)
-        timer = input.runningTime()
-        timer -= timer
-        basic.showNumber(timer, 200)
+        if (gameStarted === false) {
+            gameStarted = true
+            let state: States = "running"
+            radio.sendValue("Started", 1)
+            timer -= timer
+            basic.showNumber(timer)
+        }
+        //Pokud hra už začala, nesmí být odstartována znovu
+        else
+            basic.showIcon(IconNames.No, 1000)
     })
-    radio.onReceivedValue(function (name: "End", value: number) {
-        basic.showNumber(value)
+
+    //Po přijatí konce, uloží finalní čas a odešle ho pro zobrazení konci
+    radio.onReceivedValue(function (name: "End", value: number) { 
+        endTime = timer
+        basic.showNumber(endTime)
+        timer -= timer
+        let state: States = "finish"
+        gameStarted = false
+        radio.sendValue("endTime", endTime)
+    })
+    //kontrola finalního času
+    input.onLogoEvent(TouchButtonEvent.Pressed, function() {
+        basic.showNumber(endTime)
     })
 })
+
